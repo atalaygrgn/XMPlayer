@@ -404,6 +404,14 @@ settings.options = {
         value = "github.com/atalaygrgn/XMPlayer"
     },
     {
+        id = "songo",
+        name = "Try out Songo#5 too",
+        type = "info",
+        group = "about",
+        icon = "music",
+        value = "the amazing music player that started it all!"
+    },
+    {
         id = "test_toast_top",
         name = "Test Top Center Toast",
         type = "action",

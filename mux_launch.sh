@@ -20,13 +20,30 @@ fi
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
 APP_DIR="$SCRIPT_DIR/.xmplayer"
 
-# Hall sensor override for clamshell devices (e.g. RG35XX SP).
-# Bind-mounting a constant value keeps lid-close from triggering sleep
-# while XMPlayer is running. We unmount on exit.
+# Hall sensor / lid sleep override for clamshell devices (e.g. RG35XX SP).
+# Andromeda (2606+) uses muOS's CAFFEINE flag (Thanks CHAI!)
+# Older muOS releases bind-mount a constant "1" over the hall sensor sysfs nodes.
+MUOS_VERSION=$(cat /opt/muos/config/system/version 2>/dev/null)
+MUOS_VERSION_MAJOR=${MUOS_VERSION%%.*}
+case "$MUOS_VERSION_MAJOR" in
+    '' | *[!0-9]*) MUOS_ANDROMEDA=0 ;;
+    *) [ "$MUOS_VERSION_MAJOR" -ge 2606 ] && MUOS_ANDROMEDA=1 || MUOS_ANDROMEDA=0 ;;
+esac
+
 HALL_OVERRIDE_FILE="/tmp/xmplayer_hallkey_override"
 HALL_TARGETS="/sys/class/power_supply/axp2202-battery/hallkey /sys/devices/platform/hall-mh248/hallvalue"
 
 setup_hall_override() {
+    if [ "$MUOS_ANDROMEDA" = 1 ]; then
+        if command -v CAFFEINE >/dev/null 2>&1; then
+            CAFFEINE on
+            echo "Enabled CAFFEINE for muOS Andromeda ($MUOS_VERSION)"
+        else
+            echo "CAFFEINE helper not found on muOS Andromeda ($MUOS_VERSION)"
+        fi
+        return
+    fi
+
     echo "1" > "$HALL_OVERRIDE_FILE"
 
     for TARGET in $HALL_TARGETS; do
@@ -47,6 +64,14 @@ setup_hall_override() {
 
 cleanup() {
     kill -9 "$(pidof gptokeyb2)" 2>/dev/null
+
+    if [ "$MUOS_ANDROMEDA" = 1 ]; then
+        if command -v CAFFEINE >/dev/null 2>&1; then
+            CAFFEINE off
+            echo "Disabled CAFFEINE for muOS Andromeda"
+        fi
+        return
+    fi
 
     for TARGET in $HALL_TARGETS; do
         [ -e "$TARGET" ] || continue
