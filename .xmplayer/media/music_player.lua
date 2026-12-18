@@ -462,7 +462,17 @@ function music.set_shuffle(enabled)
     music.update_next_tags()
 end
 
-function music.set_auto_sleep_minutes(minutes)
+local function persist_music_setting(id, value)
+    local ok, settings = pcall(require, "settings")
+    if not ok or not settings or not settings.get_option then return end
+    local opt = settings.get_option(id)
+    if opt and opt.value ~= value then
+        opt.value = value
+        settings.save()
+    end
+end
+
+function music.set_auto_sleep_minutes(minutes, skip_save)
     local mins = tonumber(minutes) or 0
     mins = math.max(0, math.min(120, math.floor(mins)))
     music.auto_sleep_minutes = mins
@@ -472,27 +482,40 @@ function music.set_auto_sleep_minutes(minutes)
     else
         music.auto_sleep_remaining = nil
     end
-end
 
-function music.set_visualizer_mode(mode)
-    if mode == "off" or mode == "wave" or mode == "bars" or mode == "walk" then
-        music.visualizer_mode = mode
+    if not skip_save then
+        persist_music_setting("music_auto_sleep_minutes", mins)
     end
 end
 
-function music.set_equalizer_preset(preset)
+function music.set_visualizer_mode(mode, skip_save)
+    if mode == "off" or mode == "wave" or mode == "bars" or mode == "walk" then
+        music.visualizer_mode = mode
+        if not skip_save then
+            persist_music_setting("music_visualizer_mode", mode)
+        end
+    end
+end
+
+function music.set_equalizer_preset(preset, skip_save)
     for _, p in ipairs(music.equalizer_presets) do
         if p == preset then
             music.equalizer_preset = preset
             ffmpeg_audio.setEqualizerPreset(preset)
+            if not skip_save then
+                persist_music_setting("music_equalizer_preset", preset)
+            end
             return
         end
     end
 end
 
-function music.set_equalizer_enabled(enabled)
+function music.set_equalizer_enabled(enabled, skip_save)
     music.equalizer_enabled = (enabled == true)
     ffmpeg_audio.setEqualizerEnabled(music.equalizer_enabled)
+    if not skip_save then
+        persist_music_setting("music_equalizer_enabled", music.equalizer_enabled and 1 or 0)
+    end
 end
 
 function music.update(dt, skip_ui)

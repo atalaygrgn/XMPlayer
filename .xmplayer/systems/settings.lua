@@ -293,6 +293,34 @@ settings.options = {
         value = 0
     },
     {
+        id = "music_visualizer_mode",
+        name = "Music Visualizer Mode",
+        type = "string",
+        group = "internal",
+        value = "wave"
+    },
+    {
+        id = "music_auto_sleep_minutes",
+        name = "Music Auto Sleep Minutes",
+        type = "number",
+        group = "internal",
+        value = 0
+    },
+    {
+        id = "music_equalizer_enabled",
+        name = "Music Equalizer Enabled",
+        type = "flag",
+        group = "internal",
+        value = 1
+    },
+    {
+        id = "music_equalizer_preset",
+        name = "Music Equalizer Preset",
+        type = "string",
+        group = "internal",
+        value = "Flat"
+    },
+    {
         id = "full_res_photo",
         name = "Full-Res Photo Viewing",
         type = "choice",
@@ -624,6 +652,26 @@ function settings.apply()
     local ok_audio, ffmpeg_audio = pcall(require, "ffmpeg_audio")
     if ok_audio and ffmpeg_audio and ffmpeg_audio.setCustomEqualizer then
         ffmpeg_audio.setCustomEqualizer(eq_bass, eq_mid, eq_treble, eq_preamp)
+    end
+
+    local ok_music, music_player = pcall(require, "music_player")
+    if ok_music and music_player then
+        local opt_vis = settings.get_option("music_visualizer_mode")
+        if opt_vis and music_player.set_visualizer_mode then
+            music_player.set_visualizer_mode(opt_vis.value, true)
+        end
+        local opt_sleep = settings.get_option("music_auto_sleep_minutes")
+        if opt_sleep and music_player.set_auto_sleep_minutes then
+            music_player.set_auto_sleep_minutes(opt_sleep.value, true)
+        end
+        local opt_eq_enabled = settings.get_option("music_equalizer_enabled")
+        if opt_eq_enabled and music_player.set_equalizer_enabled then
+            music_player.set_equalizer_enabled(tonumber(opt_eq_enabled.value) ~= 0, true)
+        end
+        local opt_eq_preset = settings.get_option("music_equalizer_preset")
+        if opt_eq_preset and music_player.set_equalizer_preset then
+            music_player.set_equalizer_preset(opt_eq_preset.value, true)
+        end
     end
 
     -- Update particles visibility
