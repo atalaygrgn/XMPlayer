@@ -65,12 +65,12 @@ chmod +x "$CHAI_DIR"/*/*.sh 2>/dev/null
 source "$CHAI_DIR/chai_entry.sh"
 
 cleanup() {
-  chai set-idle-suppression 0 2>/dev/null
-  chai_retrofit_teardown 2>/dev/null
+  chai set-idle-suppression 0
+  chai_retrofit_teardown
 }
 trap cleanup EXIT INT TERM
 
-chai set-idle-suppression 1 2>/dev/null
+chai set-idle-suppression 1
 
 # Ensure ffmpeg binary is executable
 chmod +x ./bin/ffmpeg

@@ -59,6 +59,7 @@ portmaster:
 	@echo "Copying Portmaster-specific packaging files..."
 	@$(POWERSHELL) "Copy-Item -Path '.\portmaster\XMPlayer.sh' -Destination '$(BUILD_DIR)\portmaster\' -Force"
 	@$(POWERSHELL) "$$_content = [System.IO.File]::ReadAllText('$(BUILD_DIR)/portmaster/XMPlayer.sh'); $$_content = $$_content -replace \"`r`n\", \"`n\"; [System.IO.File]::WriteAllText('$(BUILD_DIR)/portmaster/XMPlayer.sh', $$_content, (New-Object System.Text.UTF8Encoding($$false)))"
+	@$(POWERSHELL) "foreach ($$f in (@('$(BUILD_DIR)/portmaster/xmplayer/gamedata/chai_retrofit/bin/chai', '$(BUILD_DIR)/portmaster/xmplayer/gamedata/chai_retrofit/default/vol_wrapper', '$(BUILD_DIR)/portmaster/xmplayer/gamedata/chai_retrofit/default/hallkey', '$(BUILD_DIR)/portmaster/xmplayer/gamedata/chai_retrofit/ArkOS/amixer_wrapper') + (Get-ChildItem '$(BUILD_DIR)/portmaster/xmplayer/gamedata/chai_retrofit' -Recurse -Filter '*.sh' | ForEach-Object { $$_.FullName }))) { if (Test-Path $$f) { $$c = [System.IO.File]::ReadAllText($$f); [System.IO.File]::WriteAllText($$f, ($$c -replace \"`r`n\", \"`n\"), (New-Object System.Text.UTF8Encoding($$false))) } }"
 	@$(POWERSHELL) "Copy-Item -Path '.\portmaster\port.json' -Destination '$(BUILD_DIR)\portmaster\xmplayer\' -Force"
 	@$(POWERSHELL) "Copy-Item -Path '.\portmaster\gameinfo.xml' -Destination '$(BUILD_DIR)\portmaster\xmplayer\' -Force"
 	@$(POWERSHELL) "Copy-Item -Path '.\portmaster\README.md' -Destination '$(BUILD_DIR)\portmaster\xmplayer\' -Force"
